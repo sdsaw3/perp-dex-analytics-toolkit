@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "perp-dex-analytics-toolkit"
-version = "0.1.0"
-description = "Perpetual DEX funding scanner, Imperial tier planner and execution cost calculator"
+version = "0.2.0"
+description = "Perpetual DEX deposit simulator, funding scanner, Imperial tier planner and cost calculator"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -16,11 +16,13 @@ dependencies = []
 Repository = "https://github.com/sdsaw3/perp-dex-analytics-toolkit"
 
 [project.scripts]
+perp-dex-analytics = "perp_dex_analytics:main"
 perp-stock-scanner = "perp_dex_toolkit.stock_perps_scanner:main"
 imperial-legatus = "perp_dex_toolkit.imperial_legatus:main"
 perp-cpm-calc = "perp_dex_toolkit.cpm_calculator:main"
 
 [tool.setuptools]
+py-modules = ["perp_dex_analytics"]
 packages = ["perp_dex_toolkit"]
 
 [tool.pytest.ini_options]

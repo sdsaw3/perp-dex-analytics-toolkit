@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "sypherscore": {
+      "serverUrl": "https://sypherscore.com/api/mcp"
+    }
+  }
+}

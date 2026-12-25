@@ -1,11 +1,35 @@
+[English](README.md) | [&#20013;&#25991;](README.zh-CN.md) | [&#54620;&#44397;&#50612;](README.ko.md) | [&#26085;&#26412;&#35486;](README.ja.md)
+
 # perp-dex-analytics-toolkit
 
-Three read-only Python commands for perpetual DEX markets. Python 3.9+,
-MIT, standard library only at runtime. No accounts, credentials or wallet
-connections. The commands never place orders.
+Compare perpetual DEX execution costs, scan funding spreads and estimate
+Imperial rewards thresholds. **v0.2.0** runs on Python 3.9+ with the standard
+library. MIT licensed. No wallet, account or order placement.
+
+[Try the deposit simulator](https://sypherscore.com/perp-dex-deposit-simulator) |
+[Explore 206,974 QFEX rounds](examples/qfex_206k_microstructure_study.ipynb) |
+[Copy an MCP config](configs/README.md)
+
+From a fresh clone, run this example without installation or network access.
+
+```sh
+python3 -m perp_dex_analytics simulate --deposit 500 --leverage 10 --days 30 --offline
+```
+
+With 25% of leveraged capital open on average and 20 round trips a day,
+$500 at 10x generates $50,000 of daily turnover in the model. Over 30 days
+the same $1.5M volume gives four independent scenarios.
+
+| Mode | Result for 30 days |
+| --- | --- |
+| QFEX US500 | $33 execution cost at the offline $22/M reference |
+| Imperial Solana | $150 in fees, below Legatus L1, 30 days above the Maelstrom threshold |
+| Ondo Perps LUMEN | $500,000 per market across three 24/7 markets |
+| Vesper AXIS / PopDEX | $750,000 per AXIS leg or up to $1.5M of PopDEX Cup taker volume |
 
 | Command | Question | Network |
 | --- | --- | --- |
+| `perp-dex-analytics simulate` | What turnover and costs could my deposit support? | QFEX unless `--offline` |
 | `perp-stock-scanner` | Which stock, index or metal has the widest funding spread? | Public MCP |
 | `imperial-legatus` | Which daily tier does my average open interest support? | Offline |
 | `perp-cpm-calc` | What point price covers execution and subscription costs? | Offline unless `--live` |
@@ -23,8 +47,48 @@ python -m pip install --upgrade pip
 pip install -e .
 ```
 
-All commands support `--help` and `--json`. Errors go to stderr. Exit status
-1 indicates a data source failure and 2 indicates invalid arguments.
+Use `--help` for options. The simulator accepts `--format json`. The three
+other commands accept `--json`. Errors go to stderr. Exit status 1 indicates
+a data source failure and 2 indicates invalid arguments.
+
+## Simulate a deposit
+
+```sh
+perp-dex-analytics simulate --deposit 500 --leverage 10 --days 30
+perp-dex-analytics simulate --deposit 500 --offline --format json
+perp-dex-analytics simulate --deposit 500 --offline --format markdown > comparison.md
+perp-dex-analytics simulate --deposit 500 --offline --format csv > comparison.csv
+```
+
+Deposit accepts $50 to $100,000 inclusive. Leverage defaults to 10x and
+the horizon to 30 whole UTC days. Each mode gets the full deposit separately.
+
+```python
+from perp_dex_toolkit.simulator import simulate
+
+result = simulate(500, leverage=10, days=30, offline=True)
+print(result["avg_oi_usd"], result["volume_usd"])
+for row in result["modes"]:
+    print(row["mode"], row["cost_usd"])
+```
+
+Average OI equals deposit times leverage divided by four. Each daily round
+trip counts two fills at that size, across all legs. The model holds
+collateral constant. Funding, losses and liquidation can reduce real turnover.
+
+- QFEX uses [US500 seven-day CPM](https://sypherscore.com/static/qfex_public.json).
+  Missing, invalid or stale data sets `source` to `fallback` at $22/M.
+  The 30% referral rebate applies only to eligible fees. Execution CPM
+  excludes those fees and any Weekly Reward Pool payout.
+- Imperial models a single-account correlated hedge. Legatus and the
+  $25,000 Maelstrom streak threshold reset daily. See the [tiers below](#imperial-legatus-and-maelstrom).
+- LUMEN splits volume evenly. AXIS pairs Hyperliquid HIP-3 with Lighter RH.
+  One leg may fill first. Only taker fills count toward the PopDEX Cup.
+
+Execution cost and trading fees cover different expenses. Unpriced costs
+appear as `n/a`, JSON `null` or empty CSV cells. No reward value is assumed.
+[Compare stock perp venues](https://sypherscore.com/stock-perps-exchange-comparison)
+for coverage and market differences.
 
 ## Scan 24/7 perpetual markets
 
@@ -172,29 +236,34 @@ separately as `sum(cpm * vol_m) / sum(vol_m)`. Published weights are rounded.
 The buckets cover selected periods within the window. Missing or zero total
 weight yields `n/a` (`null` in JSON).
 
+## Reproduce the QFEX study
+
+[Open the notebook](examples/qfex_206k_microstructure_study.ipynb) in a
+Python 3.9+ Jupyter kernel, or run the script directly from the clone.
+
+```sh
+python3 examples/weekend_vs_weekday_cpm.py --output weekend.md
+python3 examples/weekend_vs_weekday_cpm.py --live
+```
+
+The [bundled snapshot](examples/qfex-benchmark-dec2026.json) contains
+published aggregates for $170.19M across eight markets. The script prints
+a Markdown table and optionally saves a copy. `--live` downloads the
+historical file again. A standalone copy of the script also downloads the
+file if the snapshot is missing. US500 weekend CPM was $26.06 lower than weekday
+CPM. GOLD weekend CPM was $31.47 higher. Check bucket sizes before
+comparing markets.
+
+The notebook also examines exit types, duration and volume concentration.
+Its final cell queries the live 23-market scanner. The historical section
+runs offline. No third-party analysis packages are required.
+
 ## Public MCP access
 
-The [SypherScore MCP server](https://sypherscore.com/mcp) exposes nine
-read-only tools in v1.4.0 over HTTP. The endpoint is
-`https://sypherscore.com/api/mcp`. No authentication is required.
-
-**[Claude Desktop](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)**.
-Open Connectors, add a custom web connector, enter the endpoint and
-choose no sign-in. Enable the connector for the conversation.
-
-**[Cursor](https://cursor.com/guides/coding-agent-mcp)**.
-Merge this entry into `.cursor/mcp.json` in your project or
-`~/.cursor/mcp.json` for all projects.
-
-```json
-{
-  "mcpServers": {
-    "sypherscore": {
-      "url": "https://sypherscore.com/api/mcp"
-    }
-  }
-}
-```
+[Copy a config](configs/README.md) for Claude Desktop, Cursor, Windsurf,
+Cline, Antigravity or a generic Streamable HTTP client.
+[SypherScore MCP v1.4.0](https://sypherscore.com/mcp) exposes nine read-only
+tools at `https://sypherscore.com/api/mcp`. No API key is required.
 
 **Python**. The client handles JSON-RPC 2.0 initialization, discovery and
 tool calls. The timeout is in seconds per HTTP request.
@@ -227,8 +296,7 @@ fixtures and blocks unexpected connections.
 
 ```sh
 python -m pip install "pytest>=7"
-python -m py_compile perp_dex_toolkit/*.py tests/test_toolkit.py
-pytest -q tests/test_toolkit.py
+python -m pytest -v
 ```
 
-[MIT License](LICENSE). Copyright (c) 2026 Vesper by SypherScore.
+[Release notes](CHANGELOG.md) | [MIT License](LICENSE). Copyright (c) 2026 Vesper by SypherScore.

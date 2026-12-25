@@ -15,6 +15,20 @@ class MCPError(DataError):
     """Transport, protocol or remote tool failure."""
 
 
+def post_message(body, timeout=10):
+    """Send one JSON-RPC message to the stateless public endpoint."""
+    request = Request(
+        ENDPOINT,
+        data=json.dumps(body, allow_nan=False).encode(),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": f"perp-dex-analytics-toolkit/{__version__}",
+        },
+    )
+    return fetch_json(request, timeout, notification="id" not in body)
+
+
 class MCPClient:
     def __init__(self, timeout=10):
         self.timeout = float(positive(timeout))
@@ -24,17 +38,8 @@ class MCPClient:
         body = {"jsonrpc": "2.0", "method": method, "params": params}
         if not notification:
             body["id"] = next(self._ids)
-        request = Request(
-            ENDPOINT,
-            data=json.dumps(body, allow_nan=False).encode(),
-            headers={
-                "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
-                "User-Agent": f"perp-dex-analytics-toolkit/{__version__}",
-            },
-        )
         try:
-            reply = fetch_json(request, self.timeout, notification=notification)
+            reply = post_message(body, self.timeout)
         except DataError as exc:
             raise MCPError(f"{method}: {exc}") from None
         if notification:

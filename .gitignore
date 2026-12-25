@@ -13,3 +13,4 @@ venv/
 *.log
 /codex_write_out.md
 /write_prompt.txt
+/codex_v020_out.md

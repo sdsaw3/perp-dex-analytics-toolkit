@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sypherscore": {
+      "type": "streamableHttp",
+      "url": "https://sypherscore.com/api/mcp"
+    }
+  }
+}

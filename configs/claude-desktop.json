@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sypherscore": {
+      "command": "python3",
+      "args": [
+        "-m",
+        "perp_dex_toolkit.mcp_stdio",
+        "https://sypherscore.com/api/mcp"
+      ]
+    }
+  }
+}
