@@ -3,7 +3,7 @@
 # perp-dex-analytics-toolkit
 
 Compare perpetual DEX execution costs, scan funding spreads and estimate
-Imperial rewards thresholds. **v0.2.0** runs on Python 3.9+ with the standard
+Imperial rewards thresholds. **v0.3.0** runs on Python 3.9+ with the standard
 library. MIT licensed. No wallet, account or order placement.
 
 [Try the deposit simulator](https://sypherscore.com/perp-dex-deposit-simulator) |
@@ -31,6 +31,7 @@ the same $1.5M volume gives four independent scenarios.
 | --- | --- | --- |
 | `perp-dex-analytics simulate` | What turnover and costs could my deposit support? | QFEX unless `--offline` |
 | `perp-stock-scanner` | Which stock, index or metal has the widest funding spread? | Public MCP |
+| `perp-dex-toolkit imperial-s1` | How does FDV affect the implied value of a Season 1 point? | Offline |
 | `imperial-legatus` | Which daily tier does my average open interest support? | Offline |
 | `perp-cpm-calc` | What point price covers execution and subscription costs? | Offline unless `--live` |
 
@@ -47,7 +48,7 @@ python -m pip install --upgrade pip
 pip install -e .
 ```
 
-Use `--help` for options. The simulator accepts `--format json`. The three
+Use `--help` for options. The simulator accepts `--format json`. The
 other commands accept `--json`. Errors go to stderr. Exit status 1 indicates
 a data source failure and 2 indicates invalid arguments.
 
@@ -123,6 +124,36 @@ reverse and the spread excludes costs, slippage and leg risk.
 - Missing APR sorts last and fails any explicit APR filter. Missing values
   appear as `-` in the table and `null` in JSON. JSON includes the lowest
   funding venue (`long`) and highest funding venue (`short`).
+
+## Imperial Season 1
+
+```sh
+perp-dex-toolkit imperial-s1 --deposit 1000 --fdv 250000000
+perp-dex-toolkit imperial-s1 --deposit 1000 --existing-points 12 --weekly-points 8 --json
+```
+
+From a clone, use `python3 -m perp_dex_toolkit.cli imperial-s1`. The Python
+entry point is `perp_dex_toolkit.imperial_s1.calculate`. Both run offline.
+
+Imperial's December 25, 2026 announcement put minted points at 675,000
+out of 1,000,000, leaving 325,000. Points lock on May 15, 2027 and accounts
+roll into Season 2 automatically. The airdrop is expected around June 15, 2027.
+
+Set `--weekly-points` to your own estimate before January 3, 2027. That week,
+emissions across all lanes drop from 20,000 to 15,000. The model scales 8
+points per week to 6, leaving the 12 existing points unchanged. Both inputs
+default to zero. The active rate uses today's UTC date and stops after May 15.
+The model does not infer points from volume.
+
+With `--leverage 10 --oi-share 0.25 --daily-rounds 20` (defaults), $1,000
+gives $2,500 average OI. Counting both fills per round gives $100,000
+daily volume, $89,250 toward Legatus and $10 in fees. Maelstrom qualifies.
+
+Of total supply, 30% is reserved for seasonal airdrops, including 16% for
+Season 1 and 8% for Season 2. At $250M fully diluted valuation (FDV),
+`0.16 * FDV / 1,000,000` gives $40 per point. The table also shows $100M,
+$500M and $1B. These examples do not guarantee any token value.
+[Try the Season 1 calculator](https://sypherscore.com/imperial-season-1-airdrop-calculator).
 
 ## Imperial Legatus and Maelstrom
 

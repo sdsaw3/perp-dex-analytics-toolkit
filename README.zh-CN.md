@@ -3,7 +3,7 @@
 # perp-dex-analytics-toolkit
 
 用同一笔保证金比较四种永续合约执行模式，查询跨平台资金费率差，估算 Imperial 等级。
-v0.2.0 支持 Python 3.9 及以上版本，运行时只用标准库。无需连接钱包，也不会下单。
+v0.3.0 支持 Python 3.9 及以上版本，运行时只用标准库。无需连接钱包，也不会下单。
 
 [在线模拟](https://sypherscore.com/zh/perp-dex-deposit-simulator) |
 [股票永续合约交易所对比](https://sypherscore.com/zh/stock-perps-exchange-comparison) |
@@ -49,6 +49,23 @@ perp-cpm-calc --volume-m 2 --cpm 24 --saas-monthly 149
 [Imperial 计算器](https://sypherscore.com/zh/imperial-trading-bot)按 UTC 日计算有效成交额
 `min(日成交额, 日均持仓额 × 35.7)`。Legatus 从 L1 的 +0.25x 到 L8 的 +10x。
 Maelstrom 单独检查每日成交额是否达到 25,000 美元。
+
+## Imperial 第 1 赛季
+
+```sh
+perp-dex-toolkit imperial-s1 --deposit 1000 --fdv 250000000
+perp-dex-toolkit imperial-s1 --deposit 1000 --existing-points 12 --weekly-points 8 --json
+```
+
+根据 2026 年 12 月 25 日的公告，第 1 赛季共 100 万积分，已发放 67.5 万，剩余 32.5 万。
+2027 年 5 月 15 日积分锁定，账户自动进入第 2 赛季。空投预计在 2027 年 6 月 15 日左右进行。
+
+从 2027 年 1 月 3 日当周起，所有渠道每周发放的积分总量从 20,000 降至 15,000。
+`--weekly-points` 填写下调前的个人每周积分估算值。工具按 UTC 日期计算，示例中每周 8 分降至 6 分，已有的 12 分不变。
+默认参数下，日成交额为 10 万美元，Legatus 有效成交额为 89,250 美元，手续费为 10 美元。
+
+第 1 赛季分配代币总量的 16%。假设完全稀释估值（FDV）为 2.5 亿美元，每积分对应 40 美元。
+这只是按不同估值计算的示例，不保证代币价值。[打开第 1 赛季空投计算器](https://sypherscore.com/zh/imperial-season-1-airdrop-calculator)。
 
 ## 复现研究
 

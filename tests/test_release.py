@@ -24,10 +24,10 @@ CONFIGS = ROOT / "configs"
 
 def test_release_metadata():
     meta = (ROOT / "pyproject.toml").read_text()
-    assert __version__ == "0.2.0" and 'version = "0.2.0"' in meta
+    assert __version__ == "0.3.0" and 'version = "0.3.0"' in meta
     assert 'perp-dex-analytics = "perp_dex_analytics:main"' in meta
     assert "dependencies = []" in meta
-    assert "0.2.0" in (ROOT / "CHANGELOG.md").read_text()
+    assert "0.3.0" in (ROOT / "CHANGELOG.md").read_text()
 
 
 @pytest.mark.parametrize("filename,lang", [
@@ -39,9 +39,11 @@ def test_readme(filename, lang):
     for name in ("English", "中文", "한국어", "日本語"):
         assert name in readme.splitlines()[0]
     for slug in ("perp-dex-deposit-simulator", "stock-perps-exchange-comparison",
-                 "best-stock-perps-trading-bot", "imperial-trading-bot"):
+                 "best-stock-perps-trading-bot", "imperial-trading-bot",
+                 "imperial-season-1-airdrop-calculator"):
         assert f"https://sypherscore.com/{lang}{slug}" in readme
-    assert "simulate --deposit 500" in readme and "0.2.0" in readme
+    assert "perp-dex-toolkit imperial-s1 --deposit 1000" in readme
+    assert "simulate --deposit 500" in readme and "0.3.0" in readme
     for target in re.findall(r"\]\(([^)#]+)", readme):
         if not target.startswith("https://"):
             assert (ROOT / target).exists(), target

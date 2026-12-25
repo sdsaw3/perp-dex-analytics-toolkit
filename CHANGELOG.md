@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.0 (2026-12-26)
+
+- Add `perp-dex-toolkit imperial-s1` and `perp_dex_toolkit.imperial_s1.calculate`
+  for offline scenarios based on Imperial's December 25, 2026 announcement.
+  Show weekly rates before and after the January 3 cut, daily fees, Legatus
+  and Maelstrom eligibility, and FDV sensitivity in a table or JSON.
+- Add Season 1 examples and calculator links in English, Simplified Chinese,
+  Korean and Japanese.
+
 ## v0.2.0 (2026-12-26)
 
 - Compare QFEX US500, Imperial Solana, Ondo Perps LUMEN and Vesper AXIS / PopDEX

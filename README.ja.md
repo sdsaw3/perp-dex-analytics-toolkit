@@ -3,7 +3,7 @@
 # perp-dex-analytics-toolkit
 
 同じ証拠金で4つの無期限先物の取引方法を比較し、取引所間の資金調達率の差や Imperial の到達ランクを確認できます。
-v0.2.0 は Python 3.9 以上の標準ライブラリだけで動作します。ウォレット接続や発注は行いません。
+v0.3.0 は Python 3.9 以上の標準ライブラリだけで動作します。ウォレット接続や発注は行いません。
 
 [入金額シミュレーター](https://sypherscore.com/ja/perp-dex-deposit-simulator) |
 [株式の無期限先物取引所を比較](https://sypherscore.com/ja/stock-perps-exchange-comparison) |
@@ -50,6 +50,23 @@ perp-cpm-calc --volume-m 2 --cpm 24 --saas-monthly 149
 [Imperial 計算機](https://sypherscore.com/ja/imperial-trading-bot)は UTC 日ごとに
 `min(1日の取引高, 平均建玉額 × 35.7)` を算出します。Legatus の加算倍率は L1 の +0.25x から L8 の +10x までです。
 Maelstrom は1日の取引高が25,000ドル以上かどうかを別に判定します。
+
+## Imperial シーズン1
+
+```sh
+perp-dex-toolkit imperial-s1 --deposit 1000 --fdv 250000000
+perp-dex-toolkit imperial-s1 --deposit 1000 --existing-points 12 --weekly-points 8 --json
+```
+
+2026年12月25日の発表時点で、シーズン1の100万ポイントのうち67万5,000ポイントが発行済みで、残りは32万5,000ポイントです。
+2027年5月15日にポイントが確定し、自動的にシーズン2へ移行します。エアドロップは2027年6月15日ごろの予定です。
+
+2027年1月3日の週から、全枠の週間発行総数が20,000ポイントから15,000ポイントに減ります。
+`--weekly-points` には変更前の自分の週間獲得見込みを指定します。UTC の日付を基準に、上の例では週8ポイントが6ポイントに減り、保有済みの12ポイントは変わりません。
+初期設定では1日の取引高は10万ドル、Legatus の対象取引高は89,250ドル、手数料は10ドルです。
+
+シーズン1への配分はトークン総供給量の16%です。完全希薄化後評価額（FDV）を2億5,000万ドルと仮定すると、1ポイント当たり40ドルです。
+FDV 別の試算であり、トークンの価値を保証するものではありません。[シーズン1エアドロップ計算機](https://sypherscore.com/ja/imperial-season-1-airdrop-calculator)
 
 ## 分析を再現する
 

@@ -4,7 +4,7 @@
 
 같은 증거금으로 네 가지 무기한 선물 거래 방식의 비용과 거래대금을 비교합니다.
 거래소 간 펀딩비율 차이와 Imperial 등급도 확인할 수 있습니다.
-v0.2.0은 Python 3.9 이상에서 표준 라이브러리만 사용합니다. 지갑 연결이나 주문 실행은 없습니다.
+v0.3.0은 Python 3.9 이상에서 표준 라이브러리만 사용합니다. 지갑 연결이나 주문 실행은 없습니다.
 
 [입금액 시뮬레이터](https://sypherscore.com/ko/perp-dex-deposit-simulator) |
 [주식 무기한 선물 거래소 비교](https://sypherscore.com/ko/stock-perps-exchange-comparison) |
@@ -53,6 +53,23 @@ perp-cpm-calc --volume-m 2 --cpm 24 --saas-monthly 149
 `min(하루 거래대금, 일평균 미결제약정 × 35.7)`을 계산합니다.
 Legatus 추가 배수는 L1의 +0.25x부터 L8의 +10x까지입니다.
 Maelstrom은 하루 거래대금이 25,000달러 이상인지 별도로 확인합니다.
+
+## Imperial 시즌 1
+
+```sh
+perp-dex-toolkit imperial-s1 --deposit 1000 --fdv 250000000
+perp-dex-toolkit imperial-s1 --deposit 1000 --existing-points 12 --weekly-points 8 --json
+```
+
+2026년 12월 25일 발표 기준으로 시즌 1 포인트 100만 개 중 67만 5천 개가 발행됐고 32만 5천 개가 남았습니다.
+2027년 5월 15일에 포인트가 확정되면 시즌 2로 자동 전환됩니다. 에어드롭은 2027년 6월 15일경으로 예상됩니다.
+
+2027년 1월 3일로 시작하는 주부터 전체 부문의 주간 발행량이 20,000개에서 15,000개로 줄어듭니다.
+`--weekly-points`에 변경 전 자신의 예상 주간 포인트를 입력하세요. UTC 날짜를 기준으로 예시의 주간 8포인트가 6포인트로 줄고 기존 12포인트는 그대로 유지됩니다.
+기본 설정에서 하루 거래대금은 10만 달러, Legatus 인정 거래대금은 89,250달러, 수수료는 10달러입니다.
+
+시즌 1 배정량은 토큰 총공급량의 16%입니다. 완전희석가치(FDV)를 2억 5천만 달러로 가정하면 포인트당 40달러입니다.
+FDV별 계산 예시이며 토큰 가치를 보장하지 않습니다. [시즌 1 에어드롭 계산기](https://sypherscore.com/ko/imperial-season-1-airdrop-calculator)
 
 ## 분석 재현하기
 
